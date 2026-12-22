@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Coaches hub</title>
+<meta name="claude:search" content="A phone-friendly hub for a wrestling coaching staff. A week grid on top, Sunday through the next Sunday, shows the whole staff's schedule at a glance. Tap a day to see, in a compact list under it, which coaches are at practice, which are away at a tournament or match, who is off, and each coach's practice assignment. A coming-up list shows the next two weeks of meets and travel, and a row of tool links follows. It works like a staff duty board or a coaches' whiteboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0b1020);--card:light-dark(#fff,#151b30);--ink:light-dark(#0e1430,#eef1fa);--mute:light-dark(#5a6280,#9aa3c0);--line:light-dark(#dde2ee,#2a3150);--blue:#1b3f9e;--gold:#f2b705;--grn:light-dark(#1b7a3a,#5bd58a);--evt:light-dark(#c45a00,#ff9d4d);--off:light-dark(#8a90a6,#6c7392)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:1.05;margin:0}
+header{background:var(--blue);color:#fff;padding:18px 0 20px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header small{color:#cbd5ff;font-size:14px}
+header h1{font-size:clamp(28px,6.5vw,44px);margin:2px 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+.bar button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.day{background:var(--card);border-radius:12px;padding:2px 14px;border:1px solid var(--line)}
+.r{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:2px 14px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline;font-size:15px}
+.r:last-child{border-bottom:0}
+.r>b{color:var(--c)}
+.r>b small{color:var(--mute);font-weight:400;margin-left:4px}
+.r.prac{--c:var(--grn)}.r.evt{--c:var(--evt)}.r.off{--c:var(--off)}.r.trav{--c:light-dark(#8a6a00,var(--gold))}
+.r .a{display:block;margin:0 0 4px}
+.r .a:last-child{margin:0}
+.r .a span{color:var(--mute);font-size:14px}
+@media(max-width:520px){.r{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+section{padding:18px 0 4px}
+section>h2{font-size:26px;margin-bottom:10px}
+.scroll{overflow-x:auto}
+.wkbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.wkbar button,.wkbar input{font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.wkbar input{font-size:16px}
+.wkbar button:focus-visible,.wkbar input:focus-visible,.dbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wkbar button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#111}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;white-space:nowrap}
+td.sel,th.sel{background:light-dark(#fff6d6,#2b2810)}
+thead th{padding:0 2px}
+thead th:first-child{padding:8px}
+tr>th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.dbtn{font:700 14px Inter,sans-serif;min-height:44px;width:100%;padding:0 6px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;white-space:nowrap;text-align:left}
+th.sel .dbtn{text-decoration:underline;text-underline-offset:4px}
+.s{display:inline-block;border-radius:6px;padding:2px 6px;font-weight:600;line-height:1.3}
+.s.prac{color:var(--grn)}.s.evt{color:var(--evt)}.s.off{color:var(--off);font-weight:400}.s.trav{color:light-dark(#8a6a00,var(--gold))}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font:600 15px Inter,sans-serif}
+.r .who{color:var(--mute);font-size:14px}
+footer{padding:24px 0 40px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<small>PCTI Wrestling coaches hub</small>
+<h1 id="wkTitle">Week</h1>
+<div class="bar">
+<button id="wprev" aria-label="Previous week">&larr; Prev week</button>
+<button id="wnow">This week</button>
+<button id="wnext" aria-label="Next week">Next week &rarr;</button>
+</div>
+</div>
+</header>
+
+<main class="wrap">
+<section>
+<div class="scroll"><table id="week"></table></div>
+<p class="note">Tap a day in the top row to see its assignments below. Each week runs Sunday through the next Sunday. From the Coach Schedules tab of the Wrestling Master 26-27 sheet. A checked box or a blank cell there shows as off.</p>
+</section>
+
+<section>
+<h2 id="title">Day</h2>
+<div class="wkbar">
+<button id="prev" aria-label="Previous day">&larr; Prev day</button>
+<button id="today" aria-pressed="true">Today</button>
+<button id="next" aria-label="Next day">Next day &rarr;</button>
+<input id="pick" type="date" aria-label="Pick a date">
+</div>
+<div class="day" id="groups"></div>
+</section>
+
+<section>
+<h2>Coming up</h2>
+<div class="day" id="soon"></div>
+<p class="note">Meets, tournaments and travel in the next two weeks, with the coaches assigned to each.</p>
+</section>
+
+<section>
+<h2>Tools</h2>
+<div class="tools">
+<a href="https://claude.ai/artifact/EuinNunpJbqg6aMFHvckKJ">Attendance check-in</a>
+<a href="https://claude.ai/artifact/MXpzZjt7iNP5sLf5AiBGba">Mat display</a>
+<a href="https://claude.ai/artifact/BB5VsKoYr1kM7qQzRv1hrX">Practice walkthrough</a>
+<a href="https://docs.google.com/spreadsheets/d/1lFSRLGTBrvGkqS-6slyQUQRJfOFy8EB-42o88XeXVF4/edit">Practice plan sheet</a>
+<a href="https://docs.google.com/spreadsheets/d/10N2FFkRBrzWJFxnJNjI6Nzqa_uWIVB1n-7-yBacwr6M/edit">Wrestling Master 26-27</a>
+<a href="https://forms.gle/b4QpiwAEYor2H7qE6">Weigh-in form</a>
+<a href="https://pcti.instructure.com/courses/23407">Canvas: Wrestling - Boys</a>
+</div>
+</section>
+<footer>Practice assignments are set day by day. Ask Claude in the Wrestling project to change who has what.</footer>
+</main>
+
+<script>
+{
+const COACHES=["Abdelaziz","Smith","Scritt","Demarest","Varone","Bastante","DeJesus"];
+
+// Daily assignments: date -> { coach: [role, detail] }. Shown under "At practice".
+const ASSIGN={
+ "2026-12-19":{
+  Varone:["Coach A: on the mat","Runs the Red Flag Day groups of four and the situational rounds (shark bait, winner stays, winner moves)."],
+  Smith:["Coach B: the outside","Keeps everyone off the mat moving (jog, push-ups) and runs rotations in and out."],
+  _note:"Plan is 90 min of Red Flag Day between a shared warm-up and cool-down. The A/B split is a suggestion, swap it if you want."
+ }
+};
+
+// Coach Schedules tab, columns follow COACHES.
+const S=[
+["Mon","11/23/2026","Tryouts","Tryouts","Tryouts","Football","Football","Tryouts","Tryouts"],
+["Tue","11/24/2026","Tryouts","Tryouts","Tryouts","Football","Football","Tryouts","Tryouts"],
+["Wed","11/25/2026","Tryouts","Tryouts","Tryouts","Football","Football","Tryouts","Tryouts"],
+["Sun","11/29/2026","TRUE","TRUE","TRUE","TRUE","TRUE"],
+["Mon","11/30/2026","Practice","Practice","Practice","TRUE","Practice","Practice","TRUE"],
+["Tue","12/1/2026","Practice","Practice","Practice","TRUE","Practice","Practice","TRUE"],
+["Wed","12/2/2026","Practice","Practice","Practice","TRUE","Practice","Practice","TRUE"],
+["Thur","12/3/2026","Practice","Practice","Practice","TRUE","Practice","Practice","TRUE"],
+["Fri","12/4/2026","Practice","Practice","Practice","TTrue","Practice","Practice","Practice"],
+["Sat","12/5/2026","Practice","Practice","Practice","TRUE","Practice","Practice","Practice"],
+["Sun","12/6/2026","TRUE","TRUE","TRUE","TRUE","TRUE"],
+["Mon","12/7/2026","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Tue","12/8/2026","Highpoint Scrimmage","Highpoint Scrimmage","Highpoint Scrimmage","Highpoint Scrimmage","Highpoint Scrimmage","Highpoint Scrimmage","Highpoint Scrimmage"],
+["Wed","12/9/2026","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Thur","12/10/2026","Practice","Practice","Garfied JV","Practice","Garfied JV","Practice","Practice"],
+["Fri","12/11/2026","Practice","Girls Garfield","Practice","Girls Garfield","Practice","Girls Garfield","Practice"],
+["Sat","12/12/2026","Caldwell Tournament","Girls Newton Duals","Caldwell Tournament","Girls Newton Duals","Girls Newton Duals","Caldwell Tournament","Caldwell Tournament"],
+["Sun","12/13/2026","TRUE","TRUE","TRUE","TRUE","TRUE"],
+["Mon","12/14/2026","@St. Thomas Aquinas","Practice","@St. Thomas Aquinas","Practice","Practice","Practice","Practice"],
+["Tue","12/15/2026","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Wed","12/16/2026","vs. Eastside","Travel","vs. Eastside","Travel","vs. Eastside","Travel","vs. Eastside"],
+["Thur","12/17/2026","Practice","Girls Beast","Practice","Girls Beast","Practice","Girls Beast","Practice"],
+["Fri","12/18/2026","Travel","Girls Beast","Practice","Girls Beast","Practice","Girls Beast","Travel"],
+["Sat","12/19/2026","Boys Beast","Practice","Scotch Plains JV","Scotch Plains JV","Practice","Boys Beast","Boys Beast"],
+["Sun","12/20/2026","Boys Beast","Bloomfield Tournament","Bloomfield Tournament","TRUE","Bloomfield Tournament","Boys Beast","Boys Beast"],
+["Mon","12/21/2026","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Tue","12/22/2026","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Wed","12/23/2026","@ Old Bridge","vs. Paramus Catholic","@ Old Bridge","@ Old Bridge","vs. Paramus Catholic","@ Old Bridge","vs. Paramus Catholic"],
+["Thur","12/24/2026","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE"],
+["Fri","12/25/2026","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE"],
+["Sat","12/26/2026","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Sun","12/27/2026","Boys Sam Cali","TRUE","TRUE","TRUE","TRUE","Boys Sam Cali","Boys Sam Cali"],
+["Mon","12/28/2026","Boys Sam Cali","Girls Sam Cali","Practice","Practice","Practice","Boys Sam Cali","Boys Sam Cali"],
+["Tue","12/29/2026","Par Hills Tournament","Practice","Par Hills Tournament","Practice","Practice","Par Hills Tournament","Par Hills Tournament"],
+["Wed","12/30/2026","@Ridge Duals","@ Bayonne Quad","@Ridge Duals","@Ridge Duals","@ Bayonne Quad","@ Bayonne Quad","@Ridge Duals"],
+["Thur","12/31/2026","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Fri","1/1/2027","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE"],
+["Sat","1/2/2027","@ Watchung Hills Quad","Practice","Practice","Practice","Practice","@ Watchung Hills Quad","@ Watchung Hills Quad"],
+["Sun","1/3/2027","Randolph JV Tournament","TRUE","Randolph JV Tournament","Randolph JV Tournament","TRUE","TRUE","TRUE"],
+["Mon","1/4/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Tue","1/5/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Wed","1/6/2027","vs. Ridgewood","Practice","vs. Ridgewood","Practice","Practice","vs. Ridgewood","Practice"],
+["Thur","1/7/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Fri","1/8/2027","@ Indain Hills","vs. Elizabeth","@ Indain Hills","@ Indain Hills","vs. Elizabeth","@ Indain Hills","vs. Elizabeth"],
+["Sat","1/9/2027","@ Big North Duals","Home Quad","@ Big North Duals","@ Big North Duals","Home Quad","Home Quad","@ Big North Duals"],
+["Sun","1/10/2027","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE"],
+["Mon","1/11/2027","@ Big North Duals","Practice","@ Big North Duals","@ Big North Duals","Practice","Practice","@ Big North Duals"],
+["Tue","1/12/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Wed","1/13/2027","vs. Passaic","@ Clifton","vs. Passaic","vs. Passaic","@ Clifton","vs. Passaic","@ Clifton"],
+["Thur","1/14/2027","Practice","Practice","Practice","Practice","Practice","Practice","TRUE"],
+["Fri","1/15/2027","@ West Essex","Practice","@ West Essex","Practice","Practice","@ West Essex","TRUE"],
+["Sat","1/16/2027","@ DePaul Quad","@ Queen of the Hill","@ DePaul Quad","@ Queen of the Hill","@ Queen of the Hill","@ DePaul Quad","TRUE"],
+["Sun","1/17/2027","TRUE","TRUE","TRUE","Morris Hills JV Duals","Morris Hills JV Duals","TRUE","TRUE"],
+["Mon","1/18/2027","Practice","TRUE","JFK JV Tournamnent","TRUE","TRUE","Practice","JFK JV Tournamnent"],
+["Tue","1/19/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Wed","1/20/2027","vs. Manchester Regional","Practice","vs. Manchester Regional","Practice","Practice","vs. Manchester Regional","vs. Manchester Regional"],
+["Thur","1/21/2027","@ Kearny","@ Kearny","TRUE","@ Kearny","@ Kearny","@ Kearny","@ Kearny"],
+["Fri","1/22/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Sat","1/23/2027","Boys Counties","Practice","Practice","Practice","Practice","Boys Counties","Boys Counties"],
+["Sun","1/24/2027","TRUE","Girls Counties","NB JV Tournament","NB JV Tournament","Girls Counties","Girls Counties","Girls Counties"],
+["Mon","1/25/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Tue","1/26/2027","vs. Cranford","Practice","vs. Cranford","vs. Cranford","Practice","vs. Cranford","Practice"],
+["Wed","1/27/2027","@ Clifton","vs Passaic (Senior Night)","@ Clifton","vs Passaic (Senior Night)","vs Passaic (Senior Night)","vs Passaic (Senior Night)","@ Clifton"],
+["Thur","1/28/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Fri","1/29/2027","Practice","@ Butler","Practice","Practice","@ Butler","Practice","Practice"],
+["Sat","1/30/2027","@ Westfield Tri","@ North Plainfield Quad","@ Westfield Tri","@ Westfield Tri","@ North Plainfield Quad","@ Westfield Tri","@ North Plainfield Quad"],
+["Sun","1/31/2027","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE"],
+["Mon","2/1/2027","Boys Sections Rd 1 and 2","Practice","Boys Sections Rd 1 and 2","Boys Sections Rd 1 and 2","Practice","Boys Sections Rd 1 and 2","Boys Sections Rd 1 and 2"],
+["Tue","2/2/2027","Practice","Girls Sections Rd 1 and 2","Practice","Girls Sections Rd 1 and 2","Girls Sections Rd 1 and 2","Girls Sections Rd 1 and 2","Girls Sections Rd 1 and 2"],
+["Wed","2/3/2027","Boys Section Finals","Practice","Boys Section Finals","Boys Section Finals","Boys Section Finals","Boys Section Finals","Boys Section Finals"],
+["Thur","2/4/2027","Practice","Girls Section Finals","Girls Section Finals","Girls Section Finals","Girls Section Finals","Girls Section Finals","Girls Section Finals"],
+["Fri","2/5/2027","Boys Group Semis","Lawrence Jamboree","Practice","Lawrence Jamboree","Lawrence Jamboree","Boys Group Semis","Boys Group Semis"],
+["Sat","2/6/2027","Wrestle Offs","Wrestle Offs","JV Counties","JV Counties","Ture","Ture","JV Counties"],
+["Sun","2/7/2027","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE"],
+["Mon","2/8/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Tue","2/9/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Wed","2/10/2027","Districts Seeding Meeting","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Thur","2/11/2027","Practice","Districts Seeding Meeting","Practice","Practice","Practice","Practice","Practice"],
+["Fri","2/12/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Sat","2/13/2027","Boys Districts","Practice","Boys Districts","Boys Districts","Practice","Boys Districts","Boys Districts"],
+["Sun","2/14/2027","TRUE","Girls Districts","TRUE","TRUE","Girls Districts","Girls Districts","TRUE"],
+["Mon","2/15/2027","Practice","TRUE","Practice","Practice","TRUE","TRUE","Practice"],
+["Tue","2/16/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Wed","2/17/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Thur","2/18/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Fri","2/19/2027","Boys Regions","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Sat","2/20/2027","Boys Regions","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Sun","2/21/2027","TRUE","Girls Regions","TRUE","Girls Regions","Girls Regions","TRUE","TRUE"],
+["Mon","2/22/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Tue","2/23/2027","Practice","Practice","Practice","Practice","Practice","Practice","Practice"],
+["Wed","2/24/2027","Travel","Travel","Travel","Travel","Travel","Travel","Travel"],
+["Thur","2/25/2027","States","States","States","States","States","States","States"],
+["Fri","2/26/2027","States","States","States","States","States","States","States"],
+["Sat","2/27/2027","States","States","States","States","States","States","States"]
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parseKey=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const BY={};
+for(const r of S){const[m,d,y]=r[1].split("/").map(Number);BY[key(new Date(y,m-1,d))]=r.slice(2)}
+
+// Status of one cell: [kind, label]
+const stat=v=>{
+ const t=(v||"").trim();
+ if(!t||/^t+[ru]+e$/i.test(t))return["off","Off"];
+ if(/^practice$/i.test(t))return["prac","Practice"];
+ if(/^travel$/i.test(t))return["trav","Travel"];
+ return["evt",t];
+};
+const dayOf=k=>COACHES.map((c,i)=>[c,...stat((BY[k]||[])[i])]);
+
+const fmt=(d,o)=>d.toLocaleDateString("en-US",o);
+const TODAY=key(new Date());
+let cur=TODAY;
+// Weeks run Sunday through the next Sunday. On a Saturday the home week is the one starting tomorrow.
+const sunOf=d=>{const x=new Date(d);x.setDate(x.getDate()-x.getDay());return x};
+const homeWeek=()=>{const t=parseKey(TODAY),s=sunOf(t);if(t.getDay()===6)s.setDate(s.getDate()+7);return key(s)};
+let wk=homeWeek();
+const follow=()=>{const d=parseKey(cur),a=parseKey(wk),b=new Date(a);b.setDate(a.getDate()+7);if(d<a||d>b)wk=key(sunOf(d))};
+
+const row=(cls,label,n,body)=>`<div class="r ${cls}"><b>${esc(label)}<small>${n}</small></b><div>${body}</div></div>`;
+const names=l=>l.map(x=>esc(Array.isArray(x)?x[0]:x)).join(", ");
+
+const md=x=>`${fmt(x,{weekday:"short"})} ${x.getMonth()+1}/${x.getDate()}`;
+// Meets, tournaments and travel in the next two weeks, counted from today.
+function soon(){
+ const t=parseKey(TODAY),rows=[];
+ for(let i=0;i<14;i++){
+  const x=new Date(t);x.setDate(t.getDate()+i);const k=key(x);if(!BY[k])continue;
+  const ev={};dayOf(k).filter(c=>c[1]=="evt"||c[1]=="trav").forEach(c=>(ev[c[2]]=ev[c[2]]||[]).push(c[0]));
+  for(const[e,cs]of Object.entries(ev))rows.push(`<div class="r evt"><b>${md(x)}<small>${i==0?"today":i==1?"tomorrow":"in "+i+" days"}</small></b><div><strong>${esc(e)}</strong><br><span class="who">${names(cs)}</span></div></div>`);
+ }
+ document.getElementById("soon").innerHTML=rows.join("")||`<div class="r off"><b>Nothing scheduled</b><div>No meets or travel in the next two weeks.</div></div>`;
+}
+
+function render(){
+ const d=parseKey(cur);
+ document.getElementById("title").textContent=fmt(d,{weekday:"long",month:"long",day:"numeric"});
+ document.getElementById("today").setAttribute("aria-pressed",cur===TODAY);
+ document.getElementById("pick").value=cur;
+ const g=document.getElementById("groups");
+ if(!BY[cur])g.innerHTML=`<div class="r off"><b>No schedule</b><div>The coach schedule runs 11/23/2026 to 2/27/2027.</div></div>`;
+ else{
+  const day=dayOf(cur),a=ASSIGN[cur]||{};
+  const prac=day.filter(x=>x[1]=="prac"),off=day.filter(x=>x[1]=="off"),trav=day.filter(x=>x[1]=="trav");
+  const ev={};day.filter(x=>x[1]=="evt").forEach(x=>(ev[x[2]]=ev[x[2]]||[]).push(x[0]));
+  let h="";
+  if(prac.length){
+   const set=prac.filter(([c])=>a[c]),rest=prac.filter(([c])=>!a[c]);
+   let b=set.map(([c])=>`<span class="a"><strong>${esc(c)}:</strong> ${esc(a[c][0])}<br><span>${esc(a[c][1])}</span></span>`).join("");
+   if(rest.length)b+=`<span class="a">${set.length?"<span>No assignment yet:</span> ":""}${names(rest)}</span>`;
+   if(a._note)b+=`<span class="a"><span>${esc(a._note)}</span></span>`;
+   h+=row("prac","At practice",prac.length,b);
+  }
+  for(const[e,cs]of Object.entries(ev))h+=row("evt",e,cs.length,names(cs));
+  if(trav.length)h+=row("trav","Travel",trav.length,names(trav));
+  if(off.length)h+=row("off","Off",off.length,names(off));
+  g.innerHTML=h;
+ }
+ // week grid, Sunday through the next Sunday
+ const start=parseKey(wk);
+ const days=[...Array(8)].map((_,i)=>{const x=new Date(start);x.setDate(start.getDate()+i);return x});
+ document.getElementById("wkTitle").textContent=`Week of ${md(days[0])} to ${md(days[7])}`;
+ let t=`<thead><tr><th>Coach</th>${days.map(x=>`<th class="${key(x)==cur?"sel":""}"><button class="dbtn" data-k="${key(x)}" aria-pressed="${key(x)==cur}">${md(x)}</button></th>`).join("")}</tr></thead><tbody>`;
+ COACHES.forEach((c,i)=>{t+=`<tr><th>${esc(c)}</th>${days.map(x=>{const k=key(x);const[kind,l]=BY[k]?stat(BY[k][i]):["off","-"];return`<td class="${k==cur?"sel":""}"><span class="s ${kind}">${esc(l)}</span></td>`}).join("")}</tr>`});
+ document.getElementById("week").innerHTML=t+"</tbody>";
+}
+
+const shift=n=>{const d=parseKey(cur);d.setDate(d.getDate()+n);cur=key(d);follow();render()};
+const wshift=n=>{const d=parseKey(wk);d.setDate(d.getDate()+n);wk=key(d);render()};
+document.getElementById("week").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b){cur=b.dataset.k;render()}});
+document.getElementById("wprev").addEventListener("click",()=>wshift(-7));
+document.getElementById("wnext").addEventListener("click",()=>wshift(7));
+document.getElementById("wnow").addEventListener("click",()=>{wk=homeWeek();render()});
+document.getElementById("prev").addEventListener("click",()=>shift(-1));
+document.getElementById("next").addEventListener("click",()=>shift(1));
+document.getElementById("today").addEventListener("click",()=>{cur=TODAY;wk=homeWeek();render()});
+document.getElementById("pick").addEventListener("change",e=>{if(e.target.value){cur=e.target.value;follow();render()}});
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft")shift(-1);if(e.key==="ArrowRight")shift(1)});
+render();soon();
+}
+</script>
+</body>
+</html>
